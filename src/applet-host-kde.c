@@ -23,6 +23,7 @@
 #include <unistd.h>
 
 #include "applet-struct.h"
+#include "applet-inline.h"
 #include "applet-item.h"
 #include "applet-draw.h"
 #include "applet-host.h"
@@ -323,16 +324,16 @@ static void _on_watcher_owner_changed (G_GNUC_UNUSED GObject *pObj, G_GNUC_UNUSE
 			g_signal_handlers_disconnect_by_func (myData.pProxyWatcher, _watcher_signal, NULL);
 			
 			// in this case, we had a watcher that disappeared, we should delete our items
+			// Cairo-Tray: remove the icons first (Inline-aware), while the items still exist.
+			if (myConfig.bInlineMode)
+				cd_tray_inline_remove_all ();
+			else if (! myConfig.bCompactMode)
+				CD_APPLET_DELETE_MY_ICONS_LIST;
+			
 			g_list_free_full (myData.pItems, _free_item2);
 			myData.pItems = NULL;
 			
 			g_hash_table_remove_all (myData.pThemePaths);
-			
-			// empty the list of items and redraw.
-			if (! myConfig.bCompactMode)
-			{
-				CD_APPLET_DELETE_MY_ICONS_LIST;
-			}
 		}
 		
 		if (myConfig.bCompactMode)

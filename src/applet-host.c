@@ -174,6 +174,21 @@ void cd_satus_notifier_launch_our_watcher (void)
  /// THEMES PATH ///
 ///////////////////
 
+// Icon folders apps gave us that we already added to the dock's icon search path. Kept for
+// as long as the plug-in is loaded (also across turning the applet off and on), so a folder
+// is added only once; see cd_satus_notifier_remove_theme_path() for why we never remove one.
+static GHashTable *s_pAddedIconPaths = NULL;
+
+static void _add_path_to_icon_theme_once (const gchar *cThemePath)
+{
+	if (s_pAddedIconPaths == NULL)
+		s_pAddedIconPaths = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+	if (g_hash_table_contains (s_pAddedIconPaths, cThemePath))
+		return;
+	g_hash_table_add (s_pAddedIconPaths, g_strdup (cThemePath));
+	cairo_dock_add_path_to_icon_theme (cThemePath);
+}
+
 void cd_satus_notifier_add_theme_path (const gchar * cThemePath)
 {
 	cd_return_if_fail (cThemePath != NULL && *cThemePath != '\0');
@@ -182,8 +197,7 @@ void cd_satus_notifier_add_theme_path (const gchar * cThemePath)
 	g_hash_table_insert (myData.pThemePaths, g_strdup (cThemePath), GINT_TO_POINTER (ref));  // et on la met a jour dans la table.
 	
 	if (ref == 1)  // premiere fois qu'on voit ce chemin.
-		///gtk_icon_theme_append_search_path (gtk_icon_theme_get_default(), cThemePath);  // append car ce sont des icones par defaut.
-		cairo_dock_add_path_to_icon_theme (cThemePath);
+		_add_path_to_icon_theme_once (cThemePath);
 }
 
 void cd_satus_notifier_remove_theme_path (const gchar * cThemePath)
@@ -197,7 +211,11 @@ void cd_satus_notifier_remove_theme_path (const gchar * cThemePath)
 	{
 		g_hash_table_remove (myData.pThemePaths, cThemePath);  // on le supprime de la table.
 		
-		cairo_dock_remove_path_from_icon_theme (cThemePath);
+		// Cairo-Tray: don't call cairo_dock_remove_path_from_icon_theme(): in Cairo-Dock
+		// (3.7.0 and earlier) its search is inverted and it removes the *first* folder of the
+		// icon search path (usually ~/.local/share/icons, where user icon themes live), so all
+		// the dock's icons fall back to another theme. Keeping an app's icon folder in the
+		// search path is harmless; _add_path_to_icon_theme_once() never adds it twice.
 	}
 	else  // on decremente la reference.
 	{
