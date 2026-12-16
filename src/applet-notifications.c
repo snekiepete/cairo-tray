@@ -183,7 +183,13 @@ CD_APPLET_ON_BUILD_MENU_END*/
 
 gboolean cd_status_notifier_on_right_click (GldiModuleInstance *myApplet, Icon *pClickedIcon, GldiContainer *pClickedContainer, GtkWidget *pAppletMenu, gboolean *bDiscardMenu)
 {
-	if (pClickedIcon == NULL || myConfig.bMenuOnLeftClick)
+	if (pClickedIcon == NULL)
+		return GLDI_NOTIFICATION_LET_PASS;
+	// Cairo-Tray: an inline tray icon always shows its app's menu on right-click, never the
+	// dock's menu (that one is still on every other icon and on the dock itself).
+	// Otherwise, as upstream: the app's menu on right-click only if left-click doesn't show it.
+	gboolean bInlineIcon = (myConfig.bInlineMode && cd_tray_inline_owns_icon (pClickedIcon));
+	if (myConfig.bMenuOnLeftClick && ! bInlineIcon)
 		return GLDI_NOTIFICATION_LET_PASS;
 	
 	CD_APPLET_ENTER;
