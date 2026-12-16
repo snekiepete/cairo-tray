@@ -1,0 +1,246 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: cairo-dock-plugins
+Source: https://github.com/Cairo-Dock/cairo-dock-plug-ins
+
+Files: *
+ */*
+Copyright: 2007-2011 Fabrice Rey <fabounet@glx-dock.org>
+Comment: Icons inspired of the Humanity Icons theme and recolorized by
+         Matthieu Baerts. Copyright: Daniel Fore, Jonian Guveli and
+         K.Vishnoo Charan Reddy. under GPL-2+
+License: GPL-3+
+
+Files: systray/src/cd-tray.c
+Copyright: 2007 Neil Jagdish Patel
+License: LGPL-2+
+
+Files:  systray/src/cd-tray.h
+    systray/src/systray-config.*
+    systray/src/systray-init.*
+    systray-menu-functions.*
+    systray/src/systray-struct.h
+Copyright: 2007, 2008 GESTES Cedric
+License: GPL-3+
+
+Files:  terminal/*
+Copyright: 2007, 2008 GESTES Cedric and Fabrice Rey
+License: GPL-3+
+
+Files:  systray/src/na-tray-manager.*
+Copyright: 2002 Anders Carlsson <andersca@gnu.org>, 2003-2006 Vincent Untz
+License: LGPL-2+
+
+Files:  compiz-icon/*
+    nVidia/*
+    stack/*
+    wifi/*
+    xmms/*
+Copyright: 2008, 2009 Rémy Robertson
+License: GPL-3+
+
+Files:  slider/*
+Copyright: 2008, 2009 Fabrice Rey and Rémy Robertson
+Comment: Pictures on slider/data/preview.jpg Copyright Matthieu Baerts, GPL-3+
+License: GPL-3+
+
+Files:  cpusage/*
+    netspeed/*
+    rame/*
+Copyright: 2008 parAdOxxx_ZeRo
+License: GPL-3+
+
+Files:  dock-rendering/*
+Copyright: 2008, 2009 Fabrice Rey and parAdOxxx_ZeRo
+           2024 Daniel Kondor <kondor.dani@gmail.com>
+License: GPL-3+
+
+Files:  dialog-rendering/*
+Copyright: 2007-2014 Fabrice Rey
+           2024 Daniel Kondor <kondor.dani@gmail.com>
+License: GPL-3+
+
+Files:  Dbus/*
+Copyright: 2008 Fabrice Rey and Adrien Pilleboue
+License: GPL-3+
+
+Files:  powermanager/*
+    tomboy/*
+Copyright: 2008 Adrien Pilleboue
+License: GPL-3+
+
+Files:  mail/*
+Copyright: Christophe Chapuis and Fabrice Rey
+License: GPL-3+
+
+Files:  weblets/*
+Copyright: Christophe Chapuis
+License: GPL-3+
+
+Files:  shortcuts/*
+Copyright: Benjamin SANS and Fabrice Rey
+License: GPL-3+
+
+Files:  showDesktop/*
+Copyright: Romain PEROL
+License: GPL-3+
+
+Files:  switcher/*
+Copyright: Cchumi and Fabrice Rey <fabounet@glx-dock.org>
+License: GPL-3+
+
+Files:  musicPlayer/*
+Copyright: Rémy Robertson, Yann Sladek, Yann Dulieu and Fabrice Rey <fabounet@glx-dock.org>
+License: GPL-3+
+
+Files: dnd2share/*
+Copyright: Yann Dulieu and Fabrice Rey <fabounet@glx-dock.org>
+License: GPL-3+
+
+Files:  RSSreader/*
+Copyright: 2008 Yann Dulieu and Fabrice Rey <fabounet@glx-dock.org>
+License: GPL-3+
+
+Files:  Doncky/*
+Copyright: 2008 Yann Dulieu
+License: GPL-3+
+
+Files:  Network-Monitor/*
+Copyright: 2008 Yann Sladek and Fabrice Rey <fabounet@glx-dock.org>
+License: GPL-3+
+
+Files:  Composite-Manager/data/composite*.svg
+Copyright: John Varouhakis
+License: GPL-3+
+
+Files:  logout/*
+Copyright: 2007-2014 Fabrice Rey
+           2024 Daniel Kondor <kondor.dani@gmail.com>
+License: GPL-3+
+
+Files:  shared-images/*.svg
+Copyright: ccsm icons
+License: GPL-3+
+
+Files:  de_integration/*
+Copyright: Fabounet (Fabrice Rey) 
+           Tofe (Christophe Chapuis)
+           Daniel Kondor
+License: GPL-3+
+
+Files:  de_integration/data/icon.png
+Copyright: MATE Contributors
+           KDE Contributors
+           Daniel Kondor
+License: CC-SA-3.0
+
+Files: debian/*
+Copyright: 2009-2012 Nobuhiro Iwamatsu <iwamatsu@debian.org>
+           2009-2012 Youhei SASAKI <uwabami@gfd-dennou.org>
+           2024 Daniel Kondor <kondor.dani@gmail.com>
+License: GPL-3+
+
+License: GPL-3+
+ This program is free software; you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation; either version 3 of the License, or
+ (at your option) any later version.
+ .
+ The complete text of version 3 of the GNU General Public License can
+ be found in the file `LICENSE` in this repository. On Debian systems,
+ the same is also available under `/usr/share/common-licenses/GPL-3'.
+
+License: LGPL-2+
+ This library is free software; you can redistribute it and/or
+ modify it under the terms of the GNU Lesser General Public
+ License as published by the Free Software Foundation; either
+ version 2 of the License, or (at your option) any later version.
+ .
+ This library is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ Lesser General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program; if not, write to the Free Software
+ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301
+ USA.
+ .
+ The full text of the LGPL 2 can be found in the file `LGPL-2` in this
+ repository. On Debian systems, it is also available under
+ `/usr/share/common-licenses/LGPL-2'.
+
+License: CC-SA-4.0
+ This work is licensed under a Creative Commons Attribution-ShareAlike
+ 4.0 International License. You are free to share: copy and redistribute
+ the material in any medium or format for any purpose, even
+ commercially; adapt: remix, transform, and build upon the material for
+ any purpose, even commercially. The licensor cannot revoke these
+ freedoms as long as you follow the license terms.
+ .
+ Under the following terms:
+ .
+ Attribution: You must give appropriate credit, provide a link to the
+ license, and indicate if changes were made. You may do so in any
+ reasonable manner, but not in any way that suggests the licensor
+ endorses you or your use.
+ .
+ ShareAlike: If you remix, transform, or build upon the material, you
+ must distribute your contributions under the same license as the
+ original.
+ .
+ No additional restrictions: You may not apply legal terms or
+ technological measures that legally restrict others from doing
+ anything the license permits.
+ .
+ Notices: You do not have to comply with the license for elements of
+ the material in the public domain or where your use is permitted by an
+ applicable exception or limitation. No warranties are given. The
+ license may not give you all of the permissions necessary for your
+ intended use. For example, other rights such as publicity, privacy, or
+ moral rights may limit how you use the material.
+ .
+ The full text of the CC-SA-4.0 license is available in the file
+ `CC-SA-4.0` or at the URL
+ https://creativecommons.org/licenses/by-sa/4.0/
+
+License: CC-SA-3.0
+ You are free to:
+ .
+ Share: copy and redistribute the material in any medium or format for
+ any purpose, even commercially.
+ .
+ Adapt: remix, transform, and build upon the material for any purpose,
+ even commercially.
+ .
+ The licensor cannot revoke these freedoms as long as you follow the
+ license terms.
+ .
+ Under the following terms:
+ .
+ Attribution: You must give appropriate credit, provide a link to the
+ license, and indicate if changes were made. You may do so in any
+ reasonable manner, but not in any way that suggests the licensor
+ endorses you or your use.
+ .
+ ShareAlike: If you remix, transform, or build upon the material, you
+ must distribute your contributions under the same license as the
+ original.
+ .
+ No additional restrictions: You may not apply legal terms or
+ technological measures that legally restrict others from doing anything
+ the license permits.
+ .
+ Notices:
+ .
+ You do not have to comply with the license for elements of the material
+ in the public domain or where your use is permitted by an applicable
+ exception or limitation.
+ .
+ No warranties are given. The license may not give you all of the
+ permissions necessary for your intended use. For example, other rights
+ such as publicity, privacy, or moral rights may limit how you use the
+ material. 
+ .
+ The full text of the CC-SA-4.0 license is available in the file
+ `CC-SA-3.0` or at the URL
+ https://creativecommons.org/licenses/by-sa/3.0/
