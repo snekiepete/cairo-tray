@@ -6,6 +6,11 @@ project ("cairo-tray" C)
 set (VERSION "1.0.0")
 
 include (GNUInstallDirs)
+
+# Same compiler settings as cairo-dock-plug-ins: the Cairo-Dock headers use OpenGL
+# extension functions, which need GL_GLEXT_PROTOTYPES to be declared.
+add_definitions (-std=gnu99 -Wall -Werror-implicit-function-declaration)
+add_definitions (-DGL_GLEXT_PROTOTYPES="1")
 find_package (PkgConfig REQUIRED)
 pkg_check_modules ("PACKAGE" REQUIRED "gldi>=3.7.0" "glib-2.0>=2.36" "gio-2.0")
 pkg_check_modules ("DBUSMENU_GTK" REQUIRED "dbusmenu-gtk3-0.4")
