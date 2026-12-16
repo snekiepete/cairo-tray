@@ -1,0 +1,26 @@
+# Maintainer: Jeff Peterson (snekiepete)
+pkgname=cairo-tray
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Tray applet for Cairo-Dock: tray icons inline in the dock, compact or in a sub-dock"
+arch=('x86_64')
+url="https://github.com/snekiepete/cairo-tray"
+license=('GPL-3.0-or-later')
+depends=('cairo-dock>=3.7.0' 'libdbusmenu-gtk3' 'glib2' 'python' 'python-dbus' 'python-gobject')
+makedepends=('cmake' 'git')
+source=("cairo-tray::git+https://github.com/snekiepete/cairo-tray.git#branch=main")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd cairo-tray
+  printf "1.0.0.r%s.g%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+  cmake -B build -S cairo-tray -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=None
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}
