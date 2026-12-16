@@ -145,13 +145,16 @@ void cd_satus_notifier_stop_service (void)
 	cd_satus_notifier_unregister_from_watcher ();
 	cd_satus_notifier_unregister_from_ias ();
 	
-	// free all the items.
-	g_list_free_full (myData.pItems, (GDestroyNotify) cd_free_item);
-	
+	// Cairo-Tray: remove the icons first, while the items still exist (Inline mode unlinks
+	// each item's icon and menu as it removes the icon), then free the items.
 	if (myConfig.bInlineMode)
 		cd_tray_inline_remove_all ();
 	else if (! myConfig.bCompactMode)
 		CD_APPLET_DELETE_MY_ICONS_LIST;
+	
+	// free all the items.
+	g_list_free_full (myData.pItems, (GDestroyNotify) cd_free_item);
+	myData.pItems = NULL;
 	
 	// free the themes table.
 	g_hash_table_destroy (myData.pThemePaths);

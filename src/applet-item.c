@@ -1005,7 +1005,11 @@ void cd_free_item (CDStatusNotifierItem *pItem)
 	if (pItem->cIconThemePath)
 		cd_satus_notifier_remove_theme_path (pItem->cIconThemePath);
 	if (pItem->pMenu != NULL)
+	{
+		g_object_remove_weak_pointer (G_OBJECT (pItem->pMenu), (gpointer *) &pItem->pMenu);
 		gtk_widget_destroy (GTK_WIDGET (pItem->pMenu));  // will remove the 'reposition' callback too.
+		pItem->pMenu = NULL;
+	}
 	if (pItem->pProxy) g_object_unref (pItem->pProxy);
 	if (pItem->pProxyProps) g_object_unref (pItem->pProxyProps);
 	if (pItem->pCancel)
@@ -1154,6 +1158,9 @@ void cd_satus_notifier_build_item_dbusmenu (CDStatusNotifierItem *pItem)
 //			if (g_object_is_floating (pItem->pMenu))  // claim ownership on the menu.
 //				g_object_ref_sink (pItem->pMenu);
 			gldi_menu_init (GTK_WIDGET(pItem->pMenu), myIcon);
+			// Cairo-Tray: if the dock destroys the menu (it does so with the icon it's attached
+			// to), forget it instead of keeping a dangling pointer; it's rebuilt when needed.
+			g_object_add_weak_pointer (G_OBJECT (pItem->pMenu), (gpointer *) &pItem->pMenu);
 			/* Position of the menu: GTK doesn't do its job :-/
 			 * e.g. with Dropbox: the menu is out of the screen every time
 			 * something has changed in this menu (it displays 'connecting',

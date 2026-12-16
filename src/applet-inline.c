@@ -175,8 +175,10 @@ void cd_tray_inline_add_icon (Icon *pIcon)
 	_update_separators ();
 }
 
-// Since 3.7.0 each item points to its icon (pItem->pIcon): clear that pointer when
-// we destroy the icon, so nothing uses an icon that is gone.
+// Since 3.7.0 each item points to its icon (pItem->pIcon), and an item's menu is attached
+// to the icon it was shown on - the dock destroys such a menu together with the icon.
+// Before we destroy an icon: clear the item's pointer and detach its menu, so nothing uses
+// an icon that is gone and the menu survives (as upstream does in its reload).
 static void _forget_icon (Icon *pIcon)
 {
 	GList *it;
@@ -185,6 +187,8 @@ static void _forget_icon (Icon *pIcon)
 		CDStatusNotifierItem *pItem = it->data;
 		if (pItem->pIcon == pIcon)
 			pItem->pIcon = NULL;
+		if (pItem->pMenu != NULL && g_object_get_data (G_OBJECT (pItem->pMenu), "gldi-icon") == pIcon)
+			gldi_menu_reinit (GTK_WIDGET (pItem->pMenu), NULL);
 	}
 }
 
