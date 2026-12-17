@@ -6,6 +6,7 @@ SET (cd-cairo-tray_LIB_SRCS
 	applet-host-ias.c       applet-host-ias.h
 	applet-item.c           applet-item.h
 	applet-inline.c         applet-inline.h
+	applet-wifi-badge.c     applet-wifi-badge.h
 	applet-draw.c           applet-draw.h
 	applet-notifications.c  applet-notifications.h
 	applet-struct.h

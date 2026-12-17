@@ -49,12 +49,20 @@ Status-Notifier and the old Notification Area if they're on.
 
 Arch: `packaging/arch/PKGBUILD`.
 
+## Wi-Fi signal badge
+
+In Inline and Sub-dock modes, nm-applet's network icon gets a small glass orb in the
+lower-right corner showing the Wi-Fi signal strength (0-100), in the Kenny Glow style:
+cyan rim when strong (60+), amber when fair (35-59), red when weak. The strength is read
+from NetworkManager over D-Bus and updates live; on wired or with no connection the badge
+goes away. Turn it off with "Show the Wi-Fi signal strength as a badge" in Cairo-Tray's settings.
+
 ## Credits and license
 
 Based on the Status-Notifier applet from
 [cairo-dock-plug-ins](https://github.com/Cairo-Dock/cairo-dock-plug-ins) (3.7.0),
 by Fabounet (Fabrice Rey) and the Cairo-Dock team; their copyright notices are kept
-in the source files. Inline mode, the centred icon sizing, separators and
+in the source files. Inline mode, the centred icon sizing, separators, the Wi-Fi badge and
 `cairo-tray-watcher` by Jeff Peterson (snekiepete).
 
 GPL-3.0-or-later.

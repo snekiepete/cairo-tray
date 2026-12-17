@@ -44,6 +44,7 @@ struct _AppletConfig {
 	gint iNbLines;  // si compact et redimensionnement auto, nbre de lignes (colonnes en mode vertical).
 	gboolean bHideInactive;
 	gboolean bMenuOnLeftClick;
+	gboolean bWifiBadge;  // signal-strength badge on nm-applet's icon
 	} ;
 
 

@@ -120,6 +120,9 @@ inline size = 70
 #b Wrap the tray icons with separators (Inline mode)?
 inline separators = true
 
+#b Show the Wi-Fi signal strength as a badge on the network icon (nm-applet; Inline and Sub-dock modes)?
+wifi badge = true
+
 #B Allow the icon to automatically resize itself?
 auto-resize = true
 

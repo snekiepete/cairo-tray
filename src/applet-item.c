@@ -27,6 +27,7 @@
 #include "applet-draw.h"
 #include "applet-notifications.h"
 #include "applet-item.h"
+#include "applet-wifi-badge.h"
 #include "applet-inline.h"
 
 #define CD_STATUS_NOTIFIER_ITEM_IFACE "org.kde.StatusNotifierItem"
@@ -1106,6 +1107,7 @@ Icon *cd_satus_notifier_create_icon_for_item (CDStatusNotifierItem *pItem)
 		pItem->iPosition > -1 ? pItem->iPosition : (int)pItem->iCategory);
 	pIcon->iface.load_image = _load_item_image;  /// a voir...
 	pItem->pIcon = pIcon;
+	cd_tray_wifi_badge_refresh_soon ();  // put the Wi-Fi badge back on a new nm-applet icon
 	return pIcon;
 }
 

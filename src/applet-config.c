@@ -35,6 +35,7 @@ CD_APPLET_GET_CONFIG_BEGIN
 	myConfig.iNbLines = CD_CONFIG_GET_INTEGER_WITH_DEFAULT ("Configuration", "nb lines", 2);
 	myConfig.bHideInactive = CD_CONFIG_GET_BOOLEAN_WITH_DEFAULT ("Configuration", "hide inactive", TRUE);
 	myConfig.bMenuOnLeftClick = CD_CONFIG_GET_BOOLEAN_WITH_DEFAULT ("Configuration", "left-click menu", TRUE);
+	myConfig.bWifiBadge = CD_CONFIG_GET_BOOLEAN_WITH_DEFAULT ("Configuration", "wifi badge", TRUE);
 CD_APPLET_GET_CONFIG_END
 
 

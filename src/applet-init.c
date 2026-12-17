@@ -26,6 +26,7 @@
 #include "applet-draw.h"
 #include "applet-init.h"
 #include "applet-inline.h"
+#include "applet-wifi-badge.h"
 
 
 CD_APPLET_DEFINE2_BEGIN ("Cairo-Tray",
@@ -101,6 +102,8 @@ CD_APPLET_INIT_BEGIN
 	cd_debug ("=== default size: %dx%d", myData.iDefaultWidth, myData.iDefaultHeight);
 	
 	cd_satus_notifier_launch_service ();
+	if (myConfig.bWifiBadge && ! myConfig.bCompactMode)
+		cd_tray_wifi_badge_start ();
 CD_APPLET_INIT_END
 
 
@@ -127,6 +130,7 @@ CD_APPLET_STOP_BEGIN
 		NOTIFICATION_LEAVE_DESKLET,
 		(GldiNotificationFunc) on_leave_desklet, myApplet);
 	
+	cd_tray_wifi_badge_stop ();  // before the item icons go away
 	cd_satus_notifier_stop_service ();
 CD_APPLET_STOP_END
 
@@ -154,6 +158,7 @@ CD_APPLET_RELOAD_BEGIN
 	
 	if (CD_APPLET_MY_CONFIG_CHANGED)
 	{
+		cd_tray_wifi_badge_stop ();
 		gldi_object_remove_notification (CD_APPLET_MY_OLD_CONTAINER,
 			NOTIFICATION_MOUSE_MOVED,
 			(GldiNotificationFunc) on_mouse_moved, myApplet);
@@ -222,6 +227,8 @@ CD_APPLET_RELOAD_BEGIN
 			
 			if (myDock)
 				CD_APPLET_SET_DEFAULT_IMAGE_ON_MY_ICON_IF_NONE;  // set the default icon if none is specified in conf.
+			if (myConfig.bWifiBadge)
+				cd_tray_wifi_badge_start ();
 		}
 	}
 	else  // applet resized
