@@ -104,7 +104,9 @@ static cairo_surface_t *_draw_badge (gint iStrength, int W, int H)
 	else if (iStrength >= 35) { a = 0xffd166; b = 0xff7a3d; g = 0xffb347; }
 	else                      { a = 0xff8a95; b = 0xe02a3d; g = 0xff4d5e; }
 
-	const double S = MIN (W, H), r = S * 0.37, cx = W - S / 2, cy = H - S / 2;
+	// The orb sits inset from the icon's corner, at the height of badges that are part of an icon's
+	// own artwork (like Arch-Update's), so it doesn't hang below the other tray icons.
+	const double S = MIN (W, H), r = S * 0.37, cx = W - S / 2 - S * 0.05, cy = H - S / 2 - S * 0.2;
 	cairo_surface_t *surf = cairo_image_surface_create (CAIRO_FORMAT_ARGB32, W, H);
 	cairo_t *cr = cairo_create (surf);
 
