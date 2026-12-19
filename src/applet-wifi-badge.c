@@ -15,8 +15,8 @@
 #define NM_ACTIVE "org.freedesktop.NetworkManager.Connection.Active"
 #define NM_WIFI   "org.freedesktop.NetworkManager.Device.Wireless"
 #define NM_AP     "org.freedesktop.NetworkManager.AccessPoint"
-#define BADGE_PX  96        // overlay buffer size (drawn scaled onto the icon)
-#define BADGE_SCALE 0.6     // overlay size relative to the icon (about the size of the Arch-Update badge)
+#define BADGE_PX  160       // overlay buffer size along the icon's longer side
+#define BADGE_SCALE 1.0     // the overlay covers the whole icon; the orb is placed inside it
 
 static GDBusConnection *s_pBus = NULL;
 static guint s_iWatch = 0, s_iSub = 0, s_iRecompute = 0, s_iRefresh = 0;
@@ -104,9 +104,11 @@ static cairo_surface_t *_draw_badge (gint iStrength, int W, int H)
 	else if (iStrength >= 35) { a = 0xffd166; b = 0xff7a3d; g = 0xffb347; }
 	else                      { a = 0xff8a95; b = 0xe02a3d; g = 0xff4d5e; }
 
-	// The orb sits inset from the icon's corner, at the height of badges that are part of an icon's
-	// own artwork (like Arch-Update's), so it doesn't hang below the other tray icons.
-	const double S = MIN (W, H), r = S * 0.37, cx = W - S / 2 - S * 0.05, cy = H - S / 2 - S * 0.2;
+	// Same geometry as the Kenny Glow icon badges (Arch-Update, ROG): within the square the tray
+	// draws the icon's picture in (centred, side = the shorter dimension), the orb is centred at
+	// (100,100) with radius 23 on a 128 grid.
+	const double q = MIN (W, H), ox = (W - q) / 2, oy = (H - q) / 2;
+	const double r = q * 23. / 128, cx = ox + q * 100. / 128, cy = oy + q * 100. / 128, S = r / 0.37;
 	cairo_surface_t *surf = cairo_image_surface_create (CAIRO_FORMAT_ARGB32, W, H);
 	cairo_t *cr = cairo_create (surf);
 
