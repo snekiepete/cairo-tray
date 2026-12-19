@@ -98,9 +98,12 @@ static void _rgb (cairo_pattern_t *p, double o, guint32 c, double a)
 // round inside it, in the lower-right corner.
 static cairo_surface_t *_draw_badge (gint iStrength, int W, int H)
 {
-	// rim colours by signal quality: cyan strong, amber fair, red weak
+	// rim colours by signal quality, as for every Kenny Glow tray badge: the theme colour when
+	// strong (cyan, or denim when the dock uses a Kenny-Glow-Denim icon theme), amber fair, red weak
 	guint32 a, b, g;
-	if (iStrength >= 60)      { a = 0x5ef2ff; b = 0x2f7bff; g = 0x3fd8ff; }
+	gboolean bDenim = (myIconsParam.cIconTheme && g_strstr_len (myIconsParam.cIconTheme, -1, "Denim") != NULL);
+	if (iStrength >= 60 && bDenim) { a = 0x5f9ff2; b = 0x1550b0; g = 0x3d82e6; }
+	else if (iStrength >= 60) { a = 0x5ef2ff; b = 0x2f7bff; g = 0x3fd8ff; }
 	else if (iStrength >= 35) { a = 0xffd166; b = 0xff7a3d; g = 0xffb347; }
 	else                      { a = 0xff8a95; b = 0xe02a3d; g = 0xff4d5e; }
 
