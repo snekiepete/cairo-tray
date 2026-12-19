@@ -107,11 +107,11 @@ static cairo_surface_t *_draw_badge (gint iStrength, int W, int H)
 	else if (iStrength >= 35) { a = 0xffd166; b = 0xff7a3d; g = 0xffb347; }
 	else                      { a = 0xff8a95; b = 0xe02a3d; g = 0xff4d5e; }
 
-	// Same geometry as the Kenny Glow icon badges (Arch-Update, ROG): within the square the tray
-	// draws the icon's picture in (centred, side = the shorter dimension), the orb is centred at
-	// (100,100) with radius 23 on a 128 grid.
+	// Same geometry as the standard Kenny Glow tray badge (kenny_badge.py): within the square the
+	// tray draws the icon's picture in (centred, side = the shorter dimension), the orb is centred
+	// at (97,97) with radius 28 on a 128 grid.
 	const double q = MIN (W, H), ox = (W - q) / 2, oy = (H - q) / 2;
-	const double r = q * 23. / 128, cx = ox + q * 100. / 128, cy = oy + q * 100. / 128, S = r / 0.37;
+	const double r = q * 28. / 128, cx = ox + q * 97. / 128, cy = oy + q * 97. / 128, S = r / 0.37;
 	cairo_surface_t *surf = cairo_image_surface_create (CAIRO_FORMAT_ARGB32, W, H);
 	cairo_t *cr = cairo_create (surf);
 
