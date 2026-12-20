@@ -117,6 +117,59 @@ static void _remove_separator (Icon **pSepPtr)
 	gldi_object_unref (GLDI_OBJECT (pSep));
 }
 
+// Is the nearest icon to the left of the section (that isn't ours) already a separator?
+// e.g. the launchers / running-apps separator when no app is open. Then we skip our left
+// separator, so the dock never shows two separators side by side.
+static gboolean _left_neighbour_is_separator (void)
+{
+	if (myDock == NULL)
+		return FALSE;
+	Icon *pPrev = NULL;
+	GList *ic;
+	for (ic = myDock->icons; ic != NULL; ic = ic->next)
+	{
+		Icon *pOther = ic->data;
+		if (pOther == myIcon || cd_tray_inline_owns_icon (pOther))
+			break;  // reached the section
+		if (pOther == s_pSepLeft || pOther == s_pSepRight)
+			continue;
+		pPrev = pOther;
+	}
+	return (pPrev != NULL && GLDI_OBJECT_IS_SEPARATOR_ICON (pPrev));
+}
+
+// Icons come and go in the dock (windows open and close): check the left separator again
+// once the dock has settled.
+static gboolean s_bWatchingDock = FALSE;
+static gboolean _on_dock_icons_changed (G_GNUC_UNUSED gpointer data, Icon *pIcon, CairoDock *pDock)
+{
+	if (pDock != myDock || pIcon == s_pSepLeft || pIcon == s_pSepRight || cd_tray_inline_owns_icon (pIcon))
+		return GLDI_NOTIFICATION_LET_PASS;
+	if (s_iSepRestoreId == 0)
+		s_iSepRestoreId = g_idle_add (_restore_separators, NULL);
+	return GLDI_NOTIFICATION_LET_PASS;
+}
+static void _watch_dock (gboolean bWatch)
+{
+	if (bWatch == s_bWatchingDock)
+		return;
+	s_bWatchingDock = bWatch;
+	if (bWatch)
+	{
+		gldi_object_register_notification (&myDockObjectMgr, NOTIFICATION_INSERT_ICON,
+			(GldiNotificationFunc) _on_dock_icons_changed, GLDI_RUN_AFTER, NULL);
+		gldi_object_register_notification (&myDockObjectMgr, NOTIFICATION_REMOVE_ICON,
+			(GldiNotificationFunc) _on_dock_icons_changed, GLDI_RUN_AFTER, NULL);
+	}
+	else
+	{
+		gldi_object_remove_notification (&myDockObjectMgr, NOTIFICATION_INSERT_ICON,
+			(GldiNotificationFunc) _on_dock_icons_changed, NULL);
+		gldi_object_remove_notification (&myDockObjectMgr, NOTIFICATION_REMOVE_ICON,
+			(GldiNotificationFunc) _on_dock_icons_changed, NULL);
+	}
+}
+
 // Separators exist only when enabled, in a dock, and while the section has icons.
 static void _update_separators (void)
 {
@@ -130,9 +183,13 @@ static void _update_separators (void)
 		}
 		_remove_separator (&s_pSepLeft);
 		_remove_separator (&s_pSepRight);
+		_watch_dock (FALSE);
 		return;
 	}
-	if (s_pSepLeft == NULL)  // right at the applet's position, before the first tray icon.
+	_watch_dock (TRUE);
+	if (_left_neighbour_is_separator ())  // the dock already separates us on the left
+		_remove_separator (&s_pSepLeft);
+	else if (s_pSepLeft == NULL)  // right at the applet's position, before the first tray icon.
 		s_pSepLeft = _make_separator (myIcon->fOrder + CD_TRAY_ORDER_STEP / 2);
 	if (s_pSepRight == NULL)  // just before the next applet, so the section can grow in between.
 	{
