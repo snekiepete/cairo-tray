@@ -343,6 +343,47 @@ static void _on_new_item_icon_theme (GObject *pObj, GAsyncResult *pRes, gpointer
 	CD_APPLET_LEAVE ();
 }
 
+/* Hover label for an item: its tooltip ("Title: message") if it has one, else its Title or Id. */
+static gchar *_cd_item_label (CDStatusNotifierItem *pItem)
+{
+	CDToolTip *t = pItem->pToolTip;
+	const gchar *cTitle = (t && t->cTitle && *t->cTitle) ? t->cTitle : (pItem->cTitle && *pItem->cTitle ? pItem->cTitle : NULL);
+	const gchar *cMsg = (t && t->cMessage && *t->cMessage) ? t->cMessage : NULL;
+	if (cTitle && cMsg)
+		return g_strdup_printf ("%s: %s", cTitle, cMsg);
+	if (cTitle || cMsg)
+		return g_strdup (cTitle ? cTitle : cMsg);
+	return g_strdup (pItem->cId ? pItem->cId : "");
+}
+
+static void _cd_refresh_item_label (CDStatusNotifierItem *pItem)
+{
+	Icon *pIcon = cd_satus_notifier_get_icon_from_item (pItem);
+	if (pIcon == NULL)
+		return;
+	gchar *cLabel = _cd_item_label (pItem);
+	if (g_strcmp0 (cLabel, pIcon->cName) != 0)
+		gldi_icon_set_name (pIcon, cLabel);
+	g_free (cLabel);
+}
+
+static void _on_new_item_title (GObject *pObj, GAsyncResult *pRes, gpointer ptr)
+{
+	CD_APPLET_ENTER;
+	CDStatusNotifierItem *pItem = (CDStatusNotifierItem*)ptr;
+	GError *err = NULL;
+	GVariant *res = g_dbus_proxy_call_finish (G_DBUS_PROXY (pObj), pRes, &err);
+	if (err)
+	{
+		if (! g_error_matches (err, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+			cd_warning ("Error getting the title: %s", err->message);
+		g_error_free (err);
+	}
+	else if (_parse_string_prop (res, &pItem->cTitle))
+		_cd_refresh_item_label (pItem);
+	CD_APPLET_LEAVE ();
+}
+
 static void _on_new_item_tooltip (GObject *pObj, GAsyncResult *pRes, gpointer ptr)
 {
 	CD_APPLET_ENTER;
@@ -365,6 +406,7 @@ static void _on_new_item_tooltip (GObject *pObj, GAsyncResult *pRes, gpointer pt
 			{
 				cd_free_tooltip (pItem->pToolTip);
 				pItem->pToolTip = _make_tooltip_from_dbus_struct (v2);
+				_cd_refresh_item_label (pItem);
 			}
 			else cd_warning ("Unexpected result type: %s", g_variant_get_type_string (v2));
 			g_variant_unref (v2);
@@ -649,8 +691,8 @@ static void _item_signal (G_GNUC_UNUSED GDBusProxy *pProxy, G_GNUC_UNUSED const 
 			G_DBUS_CALL_FLAGS_NO_AUTO_START,
 			-1,
 			pItem->pCancel,
-			_got_string_prop,
-			&pItem->cTitle);
+			_on_new_item_title,
+			pItem);
 	}
 	else if (! strcmp (cSignal, "NewOverlayIcon"))
 	{
@@ -1098,7 +1140,7 @@ static void _load_item_image (Icon *icon)
 Icon *cd_satus_notifier_create_icon_for_item (CDStatusNotifierItem *pItem)
 {
 	cd_return_val_if_fail (pItem != NULL, NULL);
-	Icon *pIcon = cairo_dock_create_dummy_launcher (g_strdup (pItem->cTitle?pItem->cTitle:pItem->cId), // cName
+	Icon *pIcon = cairo_dock_create_dummy_launcher (_cd_item_label (pItem), // cName: tooltip, else title
 		g_strdup (pItem->cIconName), // cFileName
 		// cCommand -- this is only used for debugging, include both the DBus name and the object path
 		// (note: multiple items can share the same DBus name, e.g. update-notifier and livepatch on Ubuntu)
