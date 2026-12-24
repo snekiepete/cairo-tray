@@ -71,6 +71,8 @@ Icon *cd_satus_notifier_get_icon_from_item (CDStatusNotifierItem *pItem);
 
 // note: we can have items in the list which have not been fully created yet, we need to ignore these
 // we check pProxy to decide this
+gchar *cd_satus_notifier_item_label (CDStatusNotifierItem *pItem);  // its hover label (free it)
+
 #define _item_is_visible(item) ((item)->pProxy && ((item)->iStatus != CD_STATUS_PASSIVE || ! myConfig.bHideInactive))
 
 

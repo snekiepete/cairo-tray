@@ -72,7 +72,7 @@ static inline CDStatusNotifierItem *_get_item (Icon *pClickedIcon, GldiContainer
 	{
 		if (myConfig.bInlineMode && cd_tray_inline_owns_icon (pClickedIcon))
 		{
-			pItem = cd_satus_notifier_get_item_from_icon (pClickedIcon);
+			pItem = cd_tray_inline_item_at_pointer (pClickedIcon);  // with rows: top or bottom one
 		}
 		else if ((myIcon->pSubDock != NULL && pClickedContainer == CAIRO_CONTAINER (myIcon->pSubDock)) ||
 			(myDesklet && pClickedContainer == myContainer))  // clic sur le bon container.

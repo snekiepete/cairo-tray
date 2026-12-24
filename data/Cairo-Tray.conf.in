@@ -114,8 +114,13 @@ hide inactive = true
 #Y[Compact;1;2;Sub-dock;0;0;Inline;0;0] How to display items:
 mode = 2
 
-#i[30;100] Tray icon size (Inline mode, % of the dock's icon size):
+#i[30;100] Size ratio to regular icons (Inline mode, %):
+#{How big the tray icons are next to the dock's other icons. With 2 or 3 rows, each row shares this height.}
 inline size = 70
+
+#i[1;3] Rows of tray icons (Inline mode):
+#{Stack this many tray icons in each dock slot, top to bottom; each gets smaller to fit.}
+inline lines = 1
 
 #b Wrap the tray icons with separators (Inline mode)?
 inline separators = true
@@ -126,7 +131,7 @@ wifi badge = true
 #B Allow the icon to automatically resize itself?
 auto-resize = true
 
-#i[1;4] Number of lines to pack items in:
+#i[1;4] Number of lines to pack items in (Compact mode):
 nb lines = 2
 
 #F[Behaviour;system-run]

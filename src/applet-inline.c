@@ -9,6 +9,8 @@
 #include <stdlib.h>
 #include "applet-struct.h"
 #include "applet-inline.h"
+#include "applet-item.h"
+#include "applet-host.h"
 
 // Icons we placed directly in the main dock, in display order.
 static GList *s_pInlineIcons = NULL;
@@ -221,9 +223,12 @@ void cd_tray_inline_add_icon (Icon *pIcon)
 
 	// smaller than the dock's icons, if asked: a narrower box at full height, so the picture
 	// (drawn as a square of the box's width, see _load_item_image) sits at the dock's vertical center.
-	if (myConfig.iInlineSize > 0 && myConfig.iInlineSize < 100)
+	// With rows, the column is as wide as one row's icon: the ratio shared by the rows.
+	int iRatio = (myConfig.iInlineSize > 0 && myConfig.iInlineSize < 100) ? myConfig.iInlineSize : 100;
+	int iRows = CD_TRAY_INLINE_ROWS ? myConfig.iInlineLines : 1;
+	if (iRatio < 100 || iRows > 1)
 	{
-		pIcon->iRequestedDisplayWidth = myIconsParam.iIconWidth * myConfig.iInlineSize / 100;
+		pIcon->iRequestedDisplayWidth = MAX (8, myIconsParam.iIconWidth * iRatio / 100 / iRows);
 		pIcon->iRequestedDisplayHeight = myIconsParam.iIconHeight;
 	}
 
@@ -236,8 +241,11 @@ void cd_tray_inline_add_icon (Icon *pIcon)
 // to the icon it was shown on - the dock destroys such a menu together with the icon.
 // Before we destroy an icon: clear the item's pointer and detach its menu, so nothing uses
 // an icon that is gone and the menu survives (as upstream does in its reload).
+static CDStatusNotifierItem *s_pHoveredItem = NULL;  // only compared, never dereferenced
+
 static void _forget_icon (Icon *pIcon)
 {
+	s_pHoveredItem = NULL;
 	GList *it;
 	for (it = myData.pItems; it != NULL; it = it->next)
 	{
@@ -271,4 +279,106 @@ void cd_tray_inline_remove_all (void)
 		gldi_object_unref (GLDI_OBJECT (pIcon));
 	}
 	_update_separators ();  // the list is empty: removes both separators.
+}
+
+
+  ////////////
+ /// ROWS ///
+////////////
+
+void cd_tray_inline_forget_icon (Icon *pIcon)
+{
+	if (pIcon != NULL)
+		_forget_icon (pIcon);
+}
+
+GList *cd_tray_inline_items_of (Icon *pIcon)
+{
+	GList *pList = NULL, *it;
+	for (it = myData.pItems; it != NULL && pIcon != NULL; it = it->next)
+	{
+		CDStatusNotifierItem *pItem = it->data;
+		if (pItem->pIcon == pIcon && _item_is_visible (pItem))
+			pList = g_list_append (pList, pItem);
+	}
+	return pList;
+}
+
+CDStatusNotifierItem *cd_tray_inline_item_at_pointer (Icon *pIcon)
+{
+	GList *pList = cd_tray_inline_items_of (pIcon);
+	CDStatusNotifierItem *pFound = pList ? pList->data : NULL;
+	int k = g_list_length (pList);
+	if (k > 1 && myContainer != NULL)
+	{
+		// the mouse along the icon's height, in the icon's own pixels (as Compact mode does)
+		double fSizeX, fSizeY;
+		cairo_dock_get_current_icon_size (pIcon, myContainer, &fSizeX, &fSizeY);
+		int iWidth = cairo_dock_icon_get_allocated_width (pIcon);
+		int iHeight = cairo_dock_icon_get_allocated_height (pIcon);
+		double y = (myContainer->bIsHorizontal ?
+			(myContainer->iMouseY - pIcon->fDrawY) : (myContainer->iMouseX - pIcon->fDrawX)) / fSizeY * iHeight;
+		// same geometry as the column's picture (see _load_item_image)
+		int s = MAX (1, MIN (iWidth, iHeight / myConfig.iInlineLines));
+		double top = (iHeight - k * s) / 2.;
+		int row = CLAMP ((int) ((y - top) / s), 0, k - 1);
+		pFound = g_list_nth_data (pList, row);
+	}
+	g_list_free (pList);
+	return pFound;
+}
+
+CDStatusNotifierItem *cd_tray_inline_hovered_item (void)
+{
+	return s_pHoveredItem;
+}
+
+static guint s_iRelayoutId = 0;
+static gboolean _relayout (G_GNUC_UNUSED gpointer data)
+{
+	s_iRelayoutId = 0;
+	if (myApplet != NULL && myConfig.bInlineMode)
+		cd_satus_notifier_load_icons_from_items ();
+	return G_SOURCE_REMOVE;
+}
+
+void cd_tray_inline_relayout_soon (void)
+{
+	if (s_iRelayoutId == 0)
+		s_iRelayoutId = g_idle_add (_relayout, NULL);
+}
+
+void cd_tray_inline_discard_icon (Icon *pIcon)
+{
+	if (pIcon != NULL)
+	{
+		_forget_icon (pIcon);
+		gldi_object_unref (GLDI_OBJECT (pIcon));
+	}
+	cd_tray_inline_relayout_soon ();
+}
+
+// The hover label of a column: the name of the item under the mouse.
+gboolean cd_tray_inline_on_mouse_moved (GldiModuleInstance *myApplet, GldiContainer *pContainer, G_GNUC_UNUSED gboolean *bStartAnimation)
+{
+	CD_APPLET_ENTER;
+	if (! CD_TRAY_INLINE_ROWS || ! CAIRO_DOCK_IS_DOCK (pContainer))
+		CD_APPLET_LEAVE (GLDI_NOTIFICATION_LET_PASS);
+	Icon *pIcon = cairo_dock_get_pointed_icon (CAIRO_DOCK (pContainer)->icons);
+	CDStatusNotifierItem *pItem = (pIcon && cd_tray_inline_owns_icon (pIcon)) ? cd_tray_inline_item_at_pointer (pIcon) : NULL;
+	if (pItem != s_pHoveredItem)
+	{
+		s_pHoveredItem = pItem;
+		if (pItem != NULL)
+		{
+			gchar *cLabel = cd_satus_notifier_item_label (pItem);
+			if (g_strcmp0 (cLabel, pIcon->cName) != 0)
+			{
+				gldi_icon_set_name (pIcon, cLabel);
+				cairo_dock_redraw_container (pContainer);
+			}
+			g_free (cLabel);
+		}
+	}
+	CD_APPLET_LEAVE (GLDI_NOTIFICATION_LET_PASS);
 }

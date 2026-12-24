@@ -8,8 +8,11 @@ Arch-Update, Steam, ...) in three ways:
 
 - **Inline** (default): each tray icon is its own icon in the main dock, at the
   applet's position, so the tray section grows and shrinks with your apps. Tray
-  icons can be smaller than the dock's other icons ("inline size", default 70%) and
-  are centred vertically, and the section can be framed with separators.
+  icons can be smaller than the dock's other icons ("Size ratio to regular icons",
+  default 70%) and are centred vertically, and the section can be framed with separators.
+  "Rows of tray icons" (1-3) stacks that many tray icons in each dock slot, sharing the
+  ratio's height: at 70% with 2 rows each tray icon is 35% of a dock icon. Clicks, menus
+  and the hover label follow the icon under the mouse.
 - **Compact**: all tray icons drawn together in one dock icon.
 - **Sub-dock**: tray icons in a sub-dock that opens from the applet's icon.
 

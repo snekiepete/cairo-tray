@@ -9,5 +9,7 @@
 void cd_tray_wifi_badge_start (void);
 void cd_tray_wifi_badge_stop (void);
 void cd_tray_wifi_badge_refresh_soon (void);  // re-apply after item icons are (re)created
+// Inline rows: draw the badge into the square (x, y, iSize) of a column, if pItem is nm-applet's.
+void cd_tray_wifi_badge_paint (cairo_t *ctx, CDStatusNotifierItem *pItem, double x, double y, int iSize);
 
 #endif

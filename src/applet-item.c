@@ -356,11 +356,25 @@ static gchar *_cd_item_label (CDStatusNotifierItem *pItem)
 	return g_strdup (pItem->cId ? pItem->cId : "");
 }
 
+gchar *cd_satus_notifier_item_label (CDStatusNotifierItem *pItem)
+{
+	return _cd_item_label (pItem);
+}
+
 static void _cd_refresh_item_label (CDStatusNotifierItem *pItem)
 {
 	Icon *pIcon = cd_satus_notifier_get_icon_from_item (pItem);
 	if (pIcon == NULL)
 		return;
+	// rows: a column shows the label of the item under the mouse (or its first item's)
+	if (CD_TRAY_INLINE_ROWS && pItem != cd_tray_inline_hovered_item ())
+	{
+		GList *pList = cd_tray_inline_items_of (pIcon);
+		gboolean bFirst = (pList && pList->data == pItem && cd_tray_inline_hovered_item () == NULL);
+		g_list_free (pList);
+		if (! bFirst)
+			return;
+	}
 	gchar *cLabel = _cd_item_label (pItem);
 	if (g_strcmp0 (cLabel, pIcon->cName) != 0)
 		gldi_icon_set_name (pIcon, cLabel);
@@ -1080,18 +1094,9 @@ void cd_free_item (CDStatusNotifierItem *pItem)
 }
 
 
-static void _load_item_image (Icon *icon)
+// An item's picture as an iSize x iSize square (from its icon name, or the pixmap it sent).
+static cairo_surface_t *_item_picture (CDStatusNotifierItem *pItem, int iSize)
 {
-	int iWidth = cairo_dock_icon_get_allocated_width (icon);
-	int iHeight = cairo_dock_icon_get_allocated_height (icon);
-	// Cairo-Tray: the picture is a square of the box's smaller side, centred in the box,
-	// so reduced-size inline tray icons sit at the middle of the dock. Applies to icons
-	// given by name and to icons sent as pixmaps.
-	int iSize = MIN (iWidth, iHeight);
-	if (iSize <= 0) return;
-	
-	CDStatusNotifierItem *pItem = cd_satus_notifier_get_item_from_icon (icon);
-	if (pItem == NULL) return;
 	cairo_surface_t *pImage = NULL;
 	gchar *cIconPath = cd_satus_notifier_search_item_icon_s_path (pItem, iSize);
 	if (cIconPath != NULL && *cIconPath != '\0')
@@ -1120,6 +1125,57 @@ static void _load_item_image (Icon *icon)
 		}
 	}
 	g_free (cIconPath);
+	return pImage;
+}
+
+// Rows: the column's items stacked top to bottom, each a square of one row's height,
+// the stack centred in the box (the Wi-Fi badge goes on nm-applet's own square).
+static void _load_column_image (Icon *icon, int iWidth, int iHeight)
+{
+	GList *pList = cd_tray_inline_items_of (icon);
+	int k = g_list_length (pList);
+	if (k == 0) return;
+	int s = MAX (1, MIN (iWidth, iHeight / myConfig.iInlineLines));
+	double x = (iWidth - s) / 2., y = (iHeight - k * s) / 2.;
+	cairo_surface_t *pBox = cairo_dock_create_blank_surface (iWidth, iHeight);
+	cairo_t *ctx = cairo_create (pBox);
+	GList *it;
+	for (it = pList; it != NULL; it = it->next, y += s)
+	{
+		CDStatusNotifierItem *pItem = it->data;
+		cairo_surface_t *pImage = _item_picture (pItem, s);
+		if (pImage)
+		{
+			cairo_set_source_surface (ctx, pImage, x, y);
+			cairo_paint (ctx);
+			cairo_surface_destroy (pImage);
+		}
+		cd_tray_wifi_badge_paint (ctx, pItem, x, y, s);
+	}
+	cairo_destroy (ctx);
+	g_list_free (pList);
+	cairo_dock_load_image_buffer_from_surface (&icon->image, pBox, iWidth, iHeight);
+}
+
+static void _load_item_image (Icon *icon)
+{
+	int iWidth = cairo_dock_icon_get_allocated_width (icon);
+	int iHeight = cairo_dock_icon_get_allocated_height (icon);
+	if (CD_TRAY_INLINE_ROWS && cd_tray_inline_owns_icon (icon))
+	{
+		if (iWidth > 0 && iHeight > 0)
+			_load_column_image (icon, iWidth, iHeight);
+		return;
+	}
+	// Cairo-Tray: the picture is a square of the box's smaller side, centred in the box,
+	// so reduced-size inline tray icons sit at the middle of the dock. Applies to icons
+	// given by name and to icons sent as pixmaps.
+	int iSize = MIN (iWidth, iHeight);
+	if (iSize <= 0) return;
+	
+	CDStatusNotifierItem *pItem = cd_satus_notifier_get_item_from_icon (icon);
+	if (pItem == NULL) return;
+	cairo_surface_t *pImage = _item_picture (pItem, iSize);
 	if (pImage == NULL) return;
 	
 	if (iSize == iWidth && iSize == iHeight)

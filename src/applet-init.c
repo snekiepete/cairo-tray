@@ -74,6 +74,11 @@ CD_APPLET_INIT_BEGIN
 		(GldiNotificationFunc) cd_status_notifier_on_right_click,
 		GLDI_RUN_FIRST, myApplet);
 	
+	if (myDock)  // Inline rows: the hover label follows the item under the mouse
+		gldi_object_register_notification (myContainer,
+			NOTIFICATION_MOUSE_MOVED,
+			(GldiNotificationFunc) cd_tray_inline_on_mouse_moved,
+			GLDI_RUN_AFTER, myApplet);
 	if (myConfig.bCompactMode)
 	{
 		gldi_object_register_notification (myContainer,
@@ -120,6 +125,9 @@ CD_APPLET_STOP_BEGIN
 	gldi_object_remove_notification (myContainer,
 		NOTIFICATION_MOUSE_MOVED,
 		(GldiNotificationFunc) on_mouse_moved, myApplet);
+	gldi_object_remove_notification (myContainer,
+		NOTIFICATION_MOUSE_MOVED,
+		(GldiNotificationFunc) cd_tray_inline_on_mouse_moved, myApplet);
 	gldi_object_remove_notification (myContainer,
 		NOTIFICATION_RENDER,
 		(GldiNotificationFunc) on_render_desklet, myApplet);

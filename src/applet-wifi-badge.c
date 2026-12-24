@@ -8,6 +8,7 @@
 
 #include "applet-struct.h"
 #include "applet-wifi-badge.h"
+#include "applet-inline.h"
 
 #define NM_NAME   "org.freedesktop.NetworkManager"
 #define NM_PATH   "/org/freedesktop/NetworkManager"
@@ -96,7 +97,7 @@ static void _rgb (cairo_pattern_t *p, double o, guint32 c, double a)
 // The dock stretches an overlay to the icon's shape, and inline tray icons are narrower
 // than they are tall, so the buffer gets the icon's proportions and the orb is drawn
 // round inside it, in the lower-right corner.
-static cairo_surface_t *_draw_badge (gint iStrength, int W, int H)
+static cairo_surface_t *_draw_badge (gint iStrength, int W, int H, gboolean bNumber)
 {
 	// rim colours by signal quality, as for every Kenny Glow tray badge: the theme colour when
 	// strong (cyan, or denim when the dock uses a Kenny-Glow-Denim icon theme), amber fair, red weak
@@ -135,6 +136,11 @@ static cairo_surface_t *_draw_badge (gint iStrength, int W, int H)
 	_rgb (p, 0, 0xffffff, 1); _rgb (p, 0.25, a, 1); _rgb (p, 1, b, 1);
 	cairo_arc (cr, cx, cy, r - S * 0.025, 0, 2 * G_PI);
 	cairo_set_line_width (cr, S * 0.05); cairo_set_source (cr, p); cairo_stroke (cr); cairo_pattern_destroy (p);
+	if (! bNumber)  // too small to read (Inline rows): the rim colour tells the quality
+	{
+		cairo_destroy (cr);
+		return surf;
+	}
 	// number: white with a dark outline, sized to fit
 	gchar cText[8];
 	g_snprintf (cText, sizeof cText, "%d", iStrength);
@@ -177,12 +183,41 @@ static CDStatusNotifierItem *_find_nm_item (void)
 	return NULL;
 }
 
+void cd_tray_wifi_badge_paint (cairo_t *ctx, CDStatusNotifierItem *pItem, double x, double y, int iSize)
+{
+	if (! s_bRunning || s_iStrength < 0 || iSize <= 0 || pItem == NULL || pItem != _find_nm_item ())
+		return;
+	// bigger than in one row (the orb's edge on the square's lower-right corner), and with
+	// the number only if it can be read
+	int b = iSize * 13 / 10;
+	double off = iSize - b * 125. / 128;
+	cairo_surface_t *surf = _draw_badge (s_iStrength, b, b, iSize >= 28);
+	cairo_save (ctx);
+	cairo_rectangle (ctx, x, y, iSize, iSize);
+	cairo_clip (ctx);
+	cairo_set_source_surface (ctx, surf, x + off, y + off);
+	cairo_paint (ctx);
+	cairo_restore (ctx);
+	cairo_surface_destroy (surf);
+}
+
 static void _apply (void)
 {
 	CDStatusNotifierItem *pItem = _find_nm_item ();
 	Icon *pIcon = pItem ? pItem->pIcon : NULL;
 	if (pIcon == NULL)
 		return;
+	if (CD_TRAY_INLINE_ROWS && cd_tray_inline_owns_icon (pIcon))
+	{
+		// the badge is part of the column's picture (one square among the rows)
+		cairo_dock_remove_overlay_at_position (pIcon, CAIRO_OVERLAY_LOWER_RIGHT, BADGE_KEY);
+		if (pIcon->image.pSurface != NULL && pIcon->pContainer != NULL)
+		{
+			cairo_dock_reload_icon_image (pIcon, pIcon->pContainer);
+			cairo_dock_redraw_icon (pIcon);
+		}
+		return;
+	}
 	if (s_bRunning && s_iStrength >= 0)
 	{
 		int iw = pIcon->image.iWidth > 0 ? pIcon->image.iWidth : pIcon->iRequestedDisplayWidth;
@@ -193,7 +228,7 @@ static void _apply (void)
 			if (iw < ih) W = MAX (1, BADGE_PX * iw / ih);
 			else H = MAX (1, BADGE_PX * ih / iw);
 		}
-		cairo_surface_t *surf = _draw_badge (s_iStrength, W, H);
+		cairo_surface_t *surf = _draw_badge (s_iStrength, W, H, TRUE);
 		CairoOverlay *pOverlay = cairo_dock_add_overlay_from_surface (pIcon, surf, W, H,
 			CAIRO_OVERLAY_LOWER_RIGHT, BADGE_KEY);  // replaces our previous badge
 		if (pOverlay)

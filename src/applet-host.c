@@ -230,17 +230,29 @@ void cd_satus_notifier_load_icons_from_items (void)
 	if (myConfig.bInlineMode)  // each item gets its own icon in the main dock.
 	{
 		cd_tray_inline_remove_all ();
+		// one icon per item, or with rows: one icon per column of up to iInlineLines items
+		// (a column goes into the dock once all its items point to it, so it draws them all)
+		int iRows = CD_TRAY_INLINE_ROWS ? myConfig.iInlineLines : 1;
+		int k = 0;
+		Icon *pColumn = NULL;
 		GList *il;
 		for (il = myData.pItems; il != NULL; il = il->next)  // in upstream's sorted order (by item position).
 		{
 			CDStatusNotifierItem *pInlineItem = il->data;
-			if (_item_is_visible (pInlineItem))
+			if (! _item_is_visible (pInlineItem))
+				continue;
+			if (k % iRows == 0)
 			{
-				Icon *pIcon = cd_satus_notifier_create_icon_for_item (pInlineItem);
-				if (pIcon)
-					cd_tray_inline_add_icon (pIcon);
+				if (pColumn)
+					cd_tray_inline_add_icon (pColumn);
+				pColumn = cd_satus_notifier_create_icon_for_item (pInlineItem);
 			}
+			else if (pColumn)
+				pInlineItem->pIcon = pColumn;
+			k ++;
 		}
+		if (pColumn)
+			cd_tray_inline_add_icon (pColumn);
 		return;
 	}
 	GList *pIcons = NULL;
