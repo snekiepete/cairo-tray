@@ -1135,8 +1135,10 @@ static void _load_column_image (Icon *icon, int iWidth, int iHeight)
 	GList *pList = cd_tray_inline_items_of (icon);
 	int k = g_list_length (pList);
 	if (k == 0) return;
-	int s = MAX (1, MIN (iWidth, iHeight / myConfig.iInlineLines));
-	double x = (iWidth - s) / 2., y = (iHeight - myConfig.iInlineLines * s) / 2.;  // top row(s), like a full column
+	double fX, fW;
+	cd_tray_inline_picture_area (icon, iWidth, &fX, &fW);  // inside the icon's empty sides
+	int s = MAX (1, MIN ((int) fW, iHeight / myConfig.iInlineLines));
+	double x = fX + (fW - s) / 2., y = (iHeight - myConfig.iInlineLines * s) / 2.;  // top row(s), like a full column
 	cairo_surface_t *pBox = cairo_dock_create_blank_surface (iWidth, iHeight);
 	cairo_t *ctx = cairo_create (pBox);
 	GList *it;
@@ -1172,7 +1174,9 @@ static void _load_item_image (Icon *icon)
 	// Cairo-Tray: the picture is a square of the box's smaller side, centred in the box,
 	// so reduced-size inline tray icons sit at the middle of the dock. Applies to icons
 	// given by name and to icons sent as pixmaps.
-	int iSize = MIN (iWidth, iHeight);
+	double fX, fW;
+	cd_tray_inline_picture_area (icon, iWidth, &fX, &fW);  // inside the icon's empty sides (Inline mode)
+	int iSize = MIN ((int) fW, iHeight);
 	if (iSize <= 0) return;
 	
 	CDStatusNotifierItem *pItem = cd_satus_notifier_get_item_from_icon (icon);
@@ -1188,7 +1192,7 @@ static void _load_item_image (Icon *icon)
 	{
 		cairo_surface_t *pBox = cairo_dock_create_blank_surface (iWidth, iHeight);
 		cairo_t *ctx = cairo_create (pBox);
-		cairo_set_source_surface (ctx, pImage, (iWidth - iSize) / 2., (iHeight - iSize) / 2.);
+		cairo_set_source_surface (ctx, pImage, fX + (fW - iSize) / 2., (iHeight - iSize) / 2.);
 		cairo_paint (ctx);
 		cairo_destroy (ctx);
 		cairo_surface_destroy (pImage);

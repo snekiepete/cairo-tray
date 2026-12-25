@@ -41,6 +41,8 @@ struct _AppletConfig {
 	gint iInlineSize;  // tray icon size in Inline mode, in % of the dock's icon size
 	gint iInlineLines;  // Inline mode: tray items stacked in each dock slot (1-3)
 	gboolean bInlineSeparators;  // wrap the tray section with separators
+	gint iInlineSpacing;  // Inline mode: space between tray icons (px, split to both sides of each)
+	gint iInlineMargin;  // Inline mode: extra space before the first and after the last tray icon (px)
 	gboolean bResizeIcon;  // si compact, redimensionner l'icone principale automatiquement.
 	gint iNbLines;  // si compact et redimensionnement auto, nbre de lignes (colonnes en mode vertical).
 	gboolean bHideInactive;

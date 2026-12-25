@@ -111,7 +111,7 @@ frame_disp =
 #b Hide inactive items
 hide inactive = true
 
-#Y[Compact;1;3;Sub-dock;6;1;Inline;3;4] How to display items:
+#Y[Compact;1;3;Sub-dock;8;1;Inline;3;6] How to display items:
 mode = 2
 
 #B Allow the icon to automatically resize itself (Compact mode)?
@@ -127,6 +127,14 @@ inline size = 70
 #i[1;3] Rows of tray icons (Inline mode):
 #{Stack this many tray icons in each dock slot, top to bottom; each gets smaller to fit.}
 inline lines = 1
+
+#i[0;24] Space between tray icons (px, Inline mode):
+#{Empty space between neighbouring tray icons (half on each side of every icon). 0 = icons side by side.}
+inline spacing = 0
+
+#i[0;40] Space around the tray icons (px, Inline mode):
+#{Extra space before the first and after the last tray icon, between the tray and the separators or the dock's other icons.}
+inline margin = 0
 
 #b Wrap the tray icons with separators (Inline mode)?
 inline separators = true

@@ -205,6 +205,46 @@ static void _update_separators (void)
  /// TRAY ICONS ///
 /////////////////
 
+static void _wanted_size_of (Icon *pIcon, int *iWidth, int *iHeight);
+
+static double _order_after_section (void)
+{
+	double fOrder = myIcon->fOrder;
+	GList *ic;
+	for (ic = s_pInlineIcons; ic != NULL; ic = ic->next)
+	{
+		Icon *pOther = ic->data;
+		if (pOther->fOrder > fOrder)
+			fOrder = pOther->fOrder;
+	}
+	return fOrder;
+}
+
+// The whole section at once (pIcons: in display order; the list is taken over): every icon is
+// listed before any goes into the dock, so each knows whether it is the first or the last one.
+void cd_tray_inline_add_icons (GList *pIcons)
+{
+	g_return_if_fail (myContainer != NULL);
+	double fOrder = _order_after_section ();
+	GList *ic;
+	for (ic = pIcons; ic != NULL; ic = ic->next)
+	{
+		Icon *pIcon = ic->data;
+		fOrder += CD_TRAY_ORDER_STEP;
+		pIcon->fOrder = fOrder;
+		pIcon->iGroup = myIcon->iGroup;
+	}
+	s_pInlineIcons = g_list_concat (s_pInlineIcons, pIcons);
+	for (ic = pIcons; ic != NULL; ic = ic->next)
+	{
+		Icon *pIcon = ic->data;
+		_wanted_size_of (pIcon, &pIcon->iRequestedDisplayWidth, &pIcon->iRequestedDisplayHeight);
+	}
+	for (ic = pIcons; ic != NULL; ic = ic->next)
+		gldi_icon_insert_in_container (ic->data, myContainer, CAIRO_DOCK_ANIMATE_ICON);
+	_update_separators ();
+}
+
 void cd_tray_inline_add_icon (Icon *pIcon)
 {
 	g_return_if_fail (pIcon != NULL && myContainer != NULL);
@@ -224,9 +264,8 @@ void cd_tray_inline_add_icon (Icon *pIcon)
 	// smaller than the dock's icons, if asked: a narrower box at full height, so the picture
 	// (drawn as a square of the box's width, see _load_item_image) sits at the dock's vertical center.
 	// With rows, the column is as wide as one row's icon: the ratio shared by the rows.
-	cd_tray_inline_wanted_size (&pIcon->iRequestedDisplayWidth, &pIcon->iRequestedDisplayHeight);
-
 	s_pInlineIcons = g_list_append (s_pInlineIcons, pIcon);
+	_wanted_size_of (pIcon, &pIcon->iRequestedDisplayWidth, &pIcon->iRequestedDisplayHeight);
 	gldi_icon_insert_in_container (pIcon, myContainer, CAIRO_DOCK_ANIMATE_ICON);
 	_update_separators ();
 }
@@ -287,11 +326,57 @@ void cd_tray_inline_wanted_size (int *iWidth, int *iHeight)
 	int iRatio = (myConfig.iInlineSize > 0 && myConfig.iInlineSize < 100) ? myConfig.iInlineSize : 100;
 	int iRows = CD_TRAY_INLINE_ROWS ? myConfig.iInlineLines : 1;
 	*iWidth = *iHeight = 0;
-	if (iRatio < 100 || iRows > 1)
+	if (iRatio < 100 || iRows > 1 || myConfig.iInlineSpacing > 0 || myConfig.iInlineMargin > 0)
 	{
 		*iWidth = MAX (8, myIconsParam.iIconWidth * iRatio / 100 / iRows);
 		*iHeight = myIconsParam.iIconHeight;
 	}
+}
+
+// The empty space on each side of a tray icon (dock pixels): half the spacing on both sides,
+// plus the margin before the first icon and after the last one.
+static void _sides (Icon *pIcon, int *iLeft, int *iRight)
+{
+	int g = myConfig.iInlineSpacing;
+	*iLeft = g / 2;
+	*iRight = g - g / 2;
+	if (myConfig.iInlineMargin > 0 && s_pInlineIcons != NULL)
+	{
+		if (pIcon == s_pInlineIcons->data)
+			*iLeft += myConfig.iInlineMargin;
+		if (pIcon == g_list_last (s_pInlineIcons)->data)
+			*iRight += myConfig.iInlineMargin;
+	}
+}
+
+// What one tray icon asks the dock for: the picture's width plus its sides.
+static void _wanted_size_of (Icon *pIcon, int *iWidth, int *iHeight)
+{
+	cd_tray_inline_wanted_size (iWidth, iHeight);
+	if (*iWidth > 0)
+	{
+		int l, r;
+		_sides (pIcon, &l, &r);
+		*iWidth += l + r;
+	}
+}
+
+// Where the picture goes inside a tray icon of iWidth pixels (as allocated by the dock):
+// its left edge and width, leaving the icon's sides empty.
+void cd_tray_inline_picture_area (Icon *pIcon, int iWidth, double *fX, double *fWidth)
+{
+	*fX = 0.;
+	*fWidth = iWidth;
+	if (pIcon == NULL || ! cd_tray_inline_owns_icon (pIcon) || pIcon->iRequestedDisplayWidth <= 0)
+		return;
+	int l, r;
+	_sides (pIcon, &l, &r);
+	int req = pIcon->iRequestedDisplayWidth;
+	if (l + r <= 0 || l + r >= req)
+		return;
+	double f = (double) iWidth / req;
+	*fX = l * f;
+	*fWidth = (req - l - r) * f;
 }
 
 // The dock's icon size changed (Apply in its settings): it reloads every icon, but the applet
@@ -300,7 +385,7 @@ void cd_tray_inline_wanted_size (int *iWidth, int *iHeight)
 void cd_tray_inline_check_size (Icon *pIcon)
 {
 	int w, h;
-	cd_tray_inline_wanted_size (&w, &h);
+	_wanted_size_of (pIcon, &w, &h);
 	if (pIcon->iRequestedDisplayWidth != w || pIcon->iRequestedDisplayHeight != h)
 		cd_tray_inline_relayout_soon ();
 }
@@ -338,7 +423,9 @@ CDStatusNotifierItem *cd_tray_inline_item_at_pointer (Icon *pIcon)
 		double y = (myContainer->bIsHorizontal ?
 			(myContainer->iMouseY - pIcon->fDrawY) : (myContainer->iMouseX - pIcon->fDrawX)) / fSizeY * iHeight;
 		// same geometry as the column's picture (see _load_item_image)
-		int s = MAX (1, MIN (iWidth, iHeight / myConfig.iInlineLines));
+		double fX, fW;
+		cd_tray_inline_picture_area (pIcon, iWidth, &fX, &fW);
+		int s = MAX (1, MIN ((int) fW, iHeight / myConfig.iInlineLines));
 		double top = (iHeight - myConfig.iInlineLines * s) / 2.;  // as drawn: rows start where a full column's do
 		int row = CLAMP ((int) ((y - top) / s), 0, k - 1);
 		pFound = g_list_nth_data (pList, row);

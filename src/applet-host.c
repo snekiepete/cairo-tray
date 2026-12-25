@@ -235,6 +235,7 @@ void cd_satus_notifier_load_icons_from_items (void)
 		int iRows = CD_TRAY_INLINE_ROWS ? myConfig.iInlineLines : 1;
 		int k = 0;
 		Icon *pColumn = NULL;
+		GList *pSection = NULL;
 		GList *il;
 		for (il = myData.pItems; il != NULL; il = il->next)  // in upstream's sorted order (by item position).
 		{
@@ -244,7 +245,7 @@ void cd_satus_notifier_load_icons_from_items (void)
 			if (k % iRows == 0)
 			{
 				if (pColumn)
-					cd_tray_inline_add_icon (pColumn);
+					pSection = g_list_append (pSection, pColumn);
 				pColumn = cd_satus_notifier_create_icon_for_item (pInlineItem);
 			}
 			else if (pColumn)
@@ -252,7 +253,9 @@ void cd_satus_notifier_load_icons_from_items (void)
 			k ++;
 		}
 		if (pColumn)
-			cd_tray_inline_add_icon (pColumn);
+			pSection = g_list_append (pSection, pColumn);
+		if (pSection)
+			cd_tray_inline_add_icons (pSection);
 		return;
 	}
 	GList *pIcons = NULL;

@@ -32,6 +32,8 @@ CD_APPLET_GET_CONFIG_BEGIN
 	myConfig.iInlineSize = CD_CONFIG_GET_INTEGER_WITH_DEFAULT ("Configuration", "inline size", 70);
 	myConfig.iInlineLines = CLAMP (CD_CONFIG_GET_INTEGER_WITH_DEFAULT ("Configuration", "inline lines", 1), 1, 3);
 	myConfig.bInlineSeparators = CD_CONFIG_GET_BOOLEAN_WITH_DEFAULT ("Configuration", "inline separators", TRUE);
+	myConfig.iInlineSpacing = CLAMP (CD_CONFIG_GET_INTEGER_WITH_DEFAULT ("Configuration", "inline spacing", 0), 0, 24);
+	myConfig.iInlineMargin = CLAMP (CD_CONFIG_GET_INTEGER_WITH_DEFAULT ("Configuration", "inline margin", 0), 0, 40);
 	myConfig.bResizeIcon = CD_CONFIG_GET_BOOLEAN_WITH_DEFAULT ("Configuration", "auto-resize", TRUE);
 	myConfig.iNbLines = CD_CONFIG_GET_INTEGER_WITH_DEFAULT ("Configuration", "nb lines", 2);
 	myConfig.bHideInactive = CD_CONFIG_GET_BOOLEAN_WITH_DEFAULT ("Configuration", "hide inactive", TRUE);
