@@ -339,7 +339,7 @@ CDStatusNotifierItem *cd_tray_inline_item_at_pointer (Icon *pIcon)
 			(myContainer->iMouseY - pIcon->fDrawY) : (myContainer->iMouseX - pIcon->fDrawX)) / fSizeY * iHeight;
 		// same geometry as the column's picture (see _load_item_image)
 		int s = MAX (1, MIN (iWidth, iHeight / myConfig.iInlineLines));
-		double top = (iHeight - k * s) / 2.;
+		double top = (iHeight - myConfig.iInlineLines * s) / 2.;  // as drawn: rows start where a full column's do
 		int row = CLAMP ((int) ((y - top) / s), 0, k - 1);
 		pFound = g_list_nth_data (pList, row);
 	}

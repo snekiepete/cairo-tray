@@ -1129,14 +1129,14 @@ static cairo_surface_t *_item_picture (CDStatusNotifierItem *pItem, int iSize)
 }
 
 // Rows: the column's items stacked top to bottom, each a square of one row's height,
-// the stack centred in the box (the Wi-Fi badge goes on nm-applet's own square).
+// placed as in a full column (a last column with fewer items keeps them on the top rows) (the Wi-Fi badge goes on nm-applet's own square).
 static void _load_column_image (Icon *icon, int iWidth, int iHeight)
 {
 	GList *pList = cd_tray_inline_items_of (icon);
 	int k = g_list_length (pList);
 	if (k == 0) return;
 	int s = MAX (1, MIN (iWidth, iHeight / myConfig.iInlineLines));
-	double x = (iWidth - s) / 2., y = (iHeight - k * s) / 2.;
+	double x = (iWidth - s) / 2., y = (iHeight - myConfig.iInlineLines * s) / 2.;  // top row(s), like a full column
 	cairo_surface_t *pBox = cairo_dock_create_blank_surface (iWidth, iHeight);
 	cairo_t *ctx = cairo_create (pBox);
 	GList *it;
