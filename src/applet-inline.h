@@ -20,6 +20,8 @@ CDStatusNotifierItem *cd_tray_inline_hovered_item (void);  // compare only, neve
 void cd_tray_inline_relayout_soon (void);  // regroup the items into columns
 void cd_tray_inline_discard_icon (Icon *pIcon);  // an icon made for one item, not used in rows
 void cd_tray_inline_forget_icon (Icon *pIcon);
+void cd_tray_inline_wanted_size (int *iWidth, int *iHeight);  // what a tray icon asks the dock for
+void cd_tray_inline_check_size (Icon *pIcon);  // rebuild if the dock's icon size changed
 gboolean cd_tray_inline_on_mouse_moved (GldiModuleInstance *myApplet, GldiContainer *pContainer, gboolean *bStartAnimation);
 
 // Add/remove an item's icon: in Inline mode it goes straight into the main dock,

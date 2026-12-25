@@ -1159,6 +1159,8 @@ static void _load_column_image (Icon *icon, int iWidth, int iHeight)
 
 static void _load_item_image (Icon *icon)
 {
+	if (myConfig.bInlineMode && cd_tray_inline_owns_icon (icon))
+		cd_tray_inline_check_size (icon);  // the dock's icon size may have changed
 	int iWidth = cairo_dock_icon_get_allocated_width (icon);
 	int iHeight = cairo_dock_icon_get_allocated_height (icon);
 	if (CD_TRAY_INLINE_ROWS && cd_tray_inline_owns_icon (icon))

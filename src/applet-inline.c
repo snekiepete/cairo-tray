@@ -224,13 +224,7 @@ void cd_tray_inline_add_icon (Icon *pIcon)
 	// smaller than the dock's icons, if asked: a narrower box at full height, so the picture
 	// (drawn as a square of the box's width, see _load_item_image) sits at the dock's vertical center.
 	// With rows, the column is as wide as one row's icon: the ratio shared by the rows.
-	int iRatio = (myConfig.iInlineSize > 0 && myConfig.iInlineSize < 100) ? myConfig.iInlineSize : 100;
-	int iRows = CD_TRAY_INLINE_ROWS ? myConfig.iInlineLines : 1;
-	if (iRatio < 100 || iRows > 1)
-	{
-		pIcon->iRequestedDisplayWidth = MAX (8, myIconsParam.iIconWidth * iRatio / 100 / iRows);
-		pIcon->iRequestedDisplayHeight = myIconsParam.iIconHeight;
-	}
+	cd_tray_inline_wanted_size (&pIcon->iRequestedDisplayWidth, &pIcon->iRequestedDisplayHeight);
 
 	s_pInlineIcons = g_list_append (s_pInlineIcons, pIcon);
 	gldi_icon_insert_in_container (pIcon, myContainer, CAIRO_DOCK_ANIMATE_ICON);
@@ -285,6 +279,31 @@ void cd_tray_inline_remove_all (void)
   ////////////
  /// ROWS ///
 ////////////
+
+// The size a tray icon (or a column of rows) asks the dock for, from the dock's current icon
+// size: 0x0 = the dock's own size (ratio 100%, one row).
+void cd_tray_inline_wanted_size (int *iWidth, int *iHeight)
+{
+	int iRatio = (myConfig.iInlineSize > 0 && myConfig.iInlineSize < 100) ? myConfig.iInlineSize : 100;
+	int iRows = CD_TRAY_INLINE_ROWS ? myConfig.iInlineLines : 1;
+	*iWidth = *iHeight = 0;
+	if (iRatio < 100 || iRows > 1)
+	{
+		*iWidth = MAX (8, myIconsParam.iIconWidth * iRatio / 100 / iRows);
+		*iHeight = myIconsParam.iIconHeight;
+	}
+}
+
+// The dock's icon size changed (Apply in its settings): it reloads every icon, but the applet
+// itself isn't in the dock in Inline mode, so it isn't told. Each tray icon checks its size as
+// it is reloaded, and the section is rebuilt with the new sizes if needed.
+void cd_tray_inline_check_size (Icon *pIcon)
+{
+	int w, h;
+	cd_tray_inline_wanted_size (&w, &h);
+	if (pIcon->iRequestedDisplayWidth != w || pIcon->iRequestedDisplayHeight != h)
+		cd_tray_inline_relayout_soon ();
+}
 
 void cd_tray_inline_forget_icon (Icon *pIcon)
 {
