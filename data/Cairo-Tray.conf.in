@@ -114,8 +114,8 @@ hide inactive = true
 #Y[Compact;1;2;Sub-dock;0;0;Inline;0;0] How to display items:
 mode = 2
 
-#i[30;100] Size ratio to regular icons (Inline mode, %):
-#{How big the tray icons are next to the dock's other icons. With 2 or 3 rows, each row shares this height.}
+#i[30;100] Size ratio to regular icons (%):
+#{How big the tray icons are next to the dock's other icons (Inline and Compact modes). With 2 or more rows or lines, they share this height.}
 inline size = 70
 
 #i[1;3] Rows of tray icons (Inline mode):

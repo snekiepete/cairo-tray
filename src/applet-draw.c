@@ -29,6 +29,12 @@
 #include "applet-draw.h"
 
 
+// "Size ratio to regular icons", in %: Compact mode's grid uses it too.
+static int _size_ratio (void)
+{
+	return (myConfig.iInlineSize > 0 && myConfig.iInlineSize < 100) ? myConfig.iInlineSize : 100;
+}
+
 static void cd_satus_notifier_compute_grid (void)
 {
 	if (myData.pItems == NULL)
@@ -65,6 +71,7 @@ static void cd_satus_notifier_compute_grid (void)
 			myData.iItemSize = iSize;
 		}
 	}
+	myData.iItemSize = MAX (1, myData.iItemSize * _size_ratio () / 100);  // smaller items, same grid
 	//g_print ("=== satus_notifier : %dx%d\n", myData.iNbLines, myData.iNbColumns);
 }
 
@@ -100,14 +107,14 @@ static void cd_satus_notifier_compute_icon_size (void)
 	if (myContainer->bIsHorizontal)
 	{
 		myData.iNbLines = myConfig.iNbLines;
-		myData.iItemSize = MAX (1, iHeight / myConfig.iNbLines);
+		myData.iItemSize = MAX (1, iHeight * _size_ratio () / 100 / myConfig.iNbLines);
 		myData.iNbColumns = ceil ((float)iNbItems / myConfig.iNbLines);  // nb items by line.
 		w = MAX (w0, myData.iItemSize * myData.iNbColumns + myIconsParam.iIconGap * (myData.iNbColumns - 1));
 	}
 	else
 	{
 		myData.iNbColumns = myConfig.iNbLines;
-		myData.iItemSize = MAX (1, iHeight / myConfig.iNbLines);
+		myData.iItemSize = MAX (1, iHeight * _size_ratio () / 100 / myConfig.iNbLines);
 		myData.iNbLines = ceil ((float)iNbItems / myConfig.iNbLines);  // nb items by line.
 		w = MAX (h0, myData.iItemSize * myData.iNbLines + myIconsParam.iIconGap * (myData.iNbLines - 1));
 	}

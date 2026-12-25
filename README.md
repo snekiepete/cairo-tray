@@ -13,7 +13,8 @@ Arch-Update, Steam, ...) in three ways:
   "Rows of tray icons" (1-3) stacks that many tray icons in each dock slot, sharing the
   ratio's height: at 70% with 2 rows each tray icon is 35% of a dock icon. Clicks, menus
   and the hover label follow the icon under the mouse.
-- **Compact**: all tray icons drawn together in one dock icon.
+- **Compact**: all tray icons drawn together in one dock icon, in a grid of "Number of
+  lines" rows; "Size ratio to regular icons" applies here too.
 - **Sub-dock**: tray icons in a sub-dock that opens from the applet's icon.
 
 Clicking a tray icon opens its app's menu or window; it never starts a second copy
