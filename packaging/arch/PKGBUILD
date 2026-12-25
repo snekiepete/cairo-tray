@@ -1,6 +1,6 @@
 # Maintainer: Jeff Peterson (snekiepete)
 pkgname=cairo-tray
-pkgver=1.0.0
+pkgver=1.1.0
 pkgrel=1
 pkgdesc="Tray applet for Cairo-Dock: tray icons inline in the dock, compact or in a sub-dock"
 arch=('x86_64')
@@ -13,7 +13,7 @@ sha256sums=('SKIP')
 
 pkgver() {
   cd cairo-tray
-  printf "1.0.0.r%s.g%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+  printf "1.1.0.r%s.g%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
 }
 
 build() {

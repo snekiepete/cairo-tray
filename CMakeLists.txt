@@ -3,7 +3,7 @@ project ("cairo-tray" C)
 
 # Cairo-Tray: a tray applet for Cairo-Dock, built separately against the installed
 # Cairo-Dock (gldi). Based on the Status-Notifier applet from cairo-dock-plug-ins.
-set (VERSION "1.0.0")
+set (VERSION "1.1.0")
 
 include (GNUInstallDirs)
 

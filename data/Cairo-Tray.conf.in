@@ -111,8 +111,14 @@ frame_disp =
 #b Hide inactive items
 hide inactive = true
 
-#Y[Compact;1;2;Sub-dock;0;0;Inline;0;0] How to display items:
+#Y[Compact;1;3;Sub-dock;6;1;Inline;3;4] How to display items:
 mode = 2
+
+#B Allow the icon to automatically resize itself (Compact mode)?
+auto-resize = true
+
+#i[1;4] Number of lines to pack items in (Compact mode):
+nb lines = 2
 
 #i[30;100] Size ratio to regular icons (%):
 #{How big the tray icons are next to the dock's other icons (Inline and Compact modes). With 2 or more rows or lines, they share this height.}
@@ -127,12 +133,6 @@ inline separators = true
 
 #b Show the Wi-Fi signal strength as a badge on the network icon (nm-applet; Inline and Sub-dock modes)?
 wifi badge = true
-
-#B Allow the icon to automatically resize itself?
-auto-resize = true
-
-#i[1;4] Number of lines to pack items in (Compact mode):
-nb lines = 2
 
 #F[Behaviour;system-run]
 frame_behav =
